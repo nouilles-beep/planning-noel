@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>test truc noel</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+
+    <header> <h1>planning noel</h1></header>
+
+    <nav>
+        <ul>
+        <li><a href="#avant"> avant repas</a></li>
+        <li><a href="#pendant">pendant repas</a></li>
+        <li><a href="#apres">apres repas</a></li>
+        </ul>
+    </nav>
+
+    <section id="avant">
+        <h2> avant le repas </h2>
+        <table>
+            <thead>
+                <tr>
+                    <th><h3>quoi</h3></th>
+                    <th><h3>qui</h3></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr><td colspan="2"><h5>cuisine</h5></td></tr>
+                <tr><td>tache</td><td>nom</td></tr>
+                <tr><td>tache</td><td>nom</td></tr>
+                <tr class="ligne-ajout"><td colspan="2"><button class="ajouter">+ ajouter une ligne</button></td></tr>
+            </tbody>
+
+            <tbody>
+                <tr><td colspan="2"><h5>courses</h5></td></tr>
+                <tr><td>tache</td><td>nom</td></tr>
+                <tr><td>tache</td><td>nom</td></tr>
+                <tr class="ligne-ajout"><td colspan="2"><button class="ajouter">+ ajouter une ligne</button></td></tr>
+            </tbody>
+
+            <tbody>
+                <tr><td colspan="2"><h5>preparation table</h5></td></tr>
+                <tr><td>tache</td><td>nom</td></tr>
+                <tr><td>tache</td><td>nom</td></tr>
+                <tr class="ligne-ajout"><td colspan="2"><button class="ajouter">+ ajouter une ligne</button></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+
+    <section id="pendant">
+        <h2>pendant le repas</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th><h3>quoi</h3></th>
+                    <th><h3>qui</h3></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>tache</td>
+                    <td>nom</td>
+                </tr>
+                <tr>
+                    <td>tache</td>
+                    <td>nom</td>
+                </tr>
+                <tr class="ligne-ajout"><td colspan="2"><button class="ajouter">+ ajouter une ligne</button></td></tr>
+            </tbody>
+        </table>
+
+    </section>
+
+    <section id="apres">
+        <h2> apres le repas</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th><h3>quoi</h3></th>
+                    <th><h3>qui</h3></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>tache</td>
+                    <td>nom</td>
+                </tr>
+                <tr>
+                    <td>tache</td>
+                    <td>nom</td>
+                </tr>
+                <tr class="ligne-ajout"><td colspan="2"><button class="ajouter">+ ajouter une ligne</button></td></tr>
+            </tbody>
+        </table>
+
+    </section>
+
+
+
+
+    <footer>
+        merci de votre participation !
+        <p id="etat" style="font-size: 0.8rem; margin: 8px 0 0;"></p>
+    </footer>
+
+    <button id="supprimer" title="Supprimer la ligne" aria-label="Supprimer la ligne">🗑️</button>
+
+    <!-- flocons -->
+    <script>
+        for (let i = 0; i < 60; i++) {
+            const f = document.createElement("div");
+            f.className = "flocon";
+            f.textContent = "❄";
+            f.style.left = Math.random() * 98 + "vw";
+            f.style.fontSize = 10 + Math.random() * 20 + "px";
+            f.style.opacity = 0.4 + Math.random() * 0.6;
+            f.style.animationDuration = 6 + Math.random() * 8 + "s";
+            f.style.animationDelay = -Math.random() * 10 + "s";
+            document.body.appendChild(f);
+        }
+    </script>
+
+    <!-- planning partagé -->
+    <script type="module">
+
+        // =====================================================
+        //  1) COLLEZ ICI LA CONFIGURATION FIREBASE (voir les étapes)
+        //     Remplacez tout l'objet par celui donné par Firebase.
+        // =====================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAPvOmQ-4oDycRxe1uRPfirZyk7-s5bhU0",
+            authDomain: "planning-noel-c5de9.firebaseapp.com",
+            databaseURL: "https://planning-noel-c5de9-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "planning-noel-c5de9",
+            storageBucket: "planning-noel-c5de9.firebasestorage.app",
+            messagingSenderId: "958587022922",
+            appId: "1:958587022922:web:6c90e457bbd8a22ae180b3"
+        };
+
+        const tbodies = document.querySelectorAll("tbody");
+        const etat = document.getElementById("etat");
+        let fb = null;   // sera rempli quand Firebase est prêt
+
+        // ---------- cellules modifiables ----------
+        function rendreEditable() {
+            document.querySelectorAll("tbody tr:not(.ligne-ajout) td").forEach(td => {
+                td.contentEditable = "true";
+            });
+        }
+        rendreEditable();
+
+        // ---------- lire un tableau (en texte simple) ----------
+        function lire(tb) {
+            return [...tb.querySelectorAll("tr:not(.ligne-ajout)")].map(tr => {
+                const cells = [...tr.children];
+                if (cells[0].hasAttribute("colspan")) {
+                    return { t: "cat", a: cells[0].textContent };
+                }
+                return { t: "row", a: cells[0].textContent, b: cells[1] ? cells[1].textContent : "" };
+            });
+        }
+
+        // ---------- afficher des lignes reçues ----------
+        function afficher(tb, rows) {
+            const ligneAjout = tb.querySelector(".ligne-ajout");
+            tb.querySelectorAll("tr:not(.ligne-ajout)").forEach(tr => tr.remove());
+
+            rows.forEach(r => {
+                const tr = document.createElement("tr");
+                if (r.t === "cat") {
+                    const td = document.createElement("td");
+                    td.colSpan = 2;
+                    const h5 = document.createElement("h5");
+                    h5.textContent = r.a || "";
+                    td.appendChild(h5);
+                    tr.appendChild(td);
+                } else {
+                    [r.a, r.b].forEach(texte => {
+                        const td = document.createElement("td");
+                        td.textContent = texte || "";
+                        tr.appendChild(td);
+                    });
+                }
+                if (ligneAjout) tb.insertBefore(tr, ligneAjout);
+                else tb.appendChild(tr);
+            });
+            rendreEditable();
+        }
+
+        function memeContenu(a, b) {
+            return a.length === b.length && a.every((r, i) =>
+                r.t === b[i].t &&
+                (r.a || "") === (b[i].a || "") &&
+                (r.b || "") === (b[i].b || "")
+            );
+        }
+
+        // ---------- envoi vers Firebase (un peu différé pendant la frappe) ----------
+        const delais = new Map();
+
+        function sauvegarder(tb) {
+            if (!fb || !tb) return;
+            clearTimeout(delais.get(tb));
+            delais.set(tb, setTimeout(() => {
+                const i = [...tbodies].indexOf(tb);
+                fb.set(fb.ref(fb.db, "planning/" + i), { rows: lire(tb), maj: Date.now() })
+                    .catch(() => { etat.textContent = "⚠️ modification non enregistrée"; });
+            }, 300));
+        }
+
+        // ---------- bouton "ajouter une ligne" ----------
+        document.addEventListener("click", e => {
+            const btn = e.target.closest(".ajouter");
+            if (!btn) return;
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = "<td>tache</td><td>nom</td>";
+
+            const ligneBtn = btn.closest("tr.ligne-ajout");
+            if (ligneBtn) {
+                ligneBtn.before(tr);
+            } else {
+                btn.closest("section").querySelector("tbody").appendChild(tr);
+            }
+
+            rendreEditable();
+            sauvegarder(tr.closest("tbody"));
+        });
+
+        // ---------- enregistrement à chaque modification ----------
+        document.addEventListener("input", e => {
+            const tb = e.target.closest ? e.target.closest("tbody") : null;
+            sauvegarder(tb);
+        });
+
+        // Entrée valide la cellule au lieu de sauter une ligne
+        document.addEventListener("keydown", e => {
+            if (e.key === "Enter" && e.target.matches("td")) {
+                e.preventDefault();
+                e.target.blur();
+            }
+        });
+
+        // ---------- bouton supprimer au survol ----------
+        const btnSuppr = document.getElementById("supprimer");
+        let ligneCourante = null;
+
+        function afficherBouton(tr) {
+            ligneCourante = tr;
+            const r = tr.getBoundingClientRect();
+            const taille = 32;
+            const placeDehors = r.right + taille + 8 < window.innerWidth;
+            btnSuppr.style.left = (placeDehors ? r.right + 6 : r.right - taille - 4) + "px";
+            btnSuppr.style.top = (r.top + (r.height - taille) / 2) + "px";
+            btnSuppr.classList.add("visible");
+        }
+
+        function cacherBouton() {
+            ligneCourante = null;
+            btnSuppr.classList.remove("visible");
+        }
+
+        document.addEventListener("mouseover", e => {
+            const tr = e.target.closest("tbody tr:not(.ligne-ajout)");
+            if (tr) {
+                afficherBouton(tr);
+            } else if (!e.target.closest("#supprimer")) {
+                cacherBouton();
+            }
+        });
+
+        window.addEventListener("scroll", cacherBouton, { passive: true });
+
+        btnSuppr.addEventListener("click", () => {
+            if (ligneCourante) {
+                const tb = ligneCourante.closest("tbody");
+                ligneCourante.remove();
+                cacherBouton();
+                sauvegarder(tb);
+            }
+        });
+
+        // ---------- connexion à Firebase ----------
+        const configOk = !Object.values(firebaseConfig).some(v => String(v).includes("COLLER_ICI"));
+
+        if (!configOk) {
+            etat.textContent = "⚠️ non synchronisé (Firebase pas encore configuré)";
+        } else {
+            try {
+                const [app, base] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js")
+                ]);
+
+                const db = base.getDatabase(app.initializeApp(firebaseConfig));
+                fb = { db, ref: base.ref, set: base.set };
+
+                // à chaque changement fait par quelqu'un, on met la page à jour
+                base.onValue(base.ref(db, "planning"), snap => {
+                    const data = snap.val() || {};
+
+                    tbodies.forEach((tb, i) => {
+                        const d = data[i];
+                        if (!d) return;
+
+                        const rows = Array.isArray(d.rows) ? d.rows : Object.values(d.rows || {});
+
+                        // on ne touche pas à la cellule que vous êtes en train de taper
+                        const actif = document.activeElement;
+                        if (tb.contains(actif) && actif.isContentEditable) return;
+
+                        if (memeContenu(rows, lire(tb))) return;
+
+                        afficher(tb, rows);
+                        cacherBouton();
+                    });
+
+                    etat.textContent = "🟢 synchronisé";
+                }, () => {
+                    etat.textContent = "⚠️ non synchronisé (accès refusé ou hors ligne)";
+                });
+            } catch (err) {
+                etat.textContent = "⚠️ non synchronisé (connexion à Firebase impossible)";
+            }
+        }
+    </script>
+
+</body>
+</html>

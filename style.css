@@ -1,0 +1,226 @@
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+    font-family: 'Courier New', Courier, monospace;
+    color: rgb(14, 28, 6);
+    text-align: center;
+}
+
+header {
+    top: 0;
+    background-color: rgb(46, 93, 33);
+    padding: 0.05px;
+}
+
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: rgb(132, 40, 40);
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(119, 21, 21, 0.2);
+}
+
+nav ul {
+    font-weight: bolder;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+nav a {
+    display: inline-block;
+    padding: 5px 13px;
+    border: 2px solid rgb(119, 21, 21);
+    border-radius: 999px;
+    color: rgb(68, 11, 11);
+    text-decoration: none;
+}
+
+nav a:hover {
+    transform: scale(1.13);
+}
+
+
+
+section {
+    padding: 40px 20px;
+}
+
+table {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background-color: white;
+    border: 2px solid rgb(46, 93, 33);
+
+}
+
+th {
+    background-color:  rgba(72, 93, 33, 0.653);
+}
+
+th, td {
+    border: 2px solid  rgb(80, 93, 33);
+    padding: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#avant {
+    display: block;
+    align-items: center;
+}
+
+#pendant{
+    display: block;
+    align-items: center;
+}
+
+#apres {
+    display: block;
+    align-items: center;
+}
+
+
+footer {
+    padding: 20px 10px;
+}
+
+
+
+
+
+.flocon {
+    position: fixed;
+    top: -2em;
+    color: goldenrod;                      /* doré */
+    text-shadow: 0 0 4px rgba(255, 200, 0, 0.6);   /* léger éclat */
+    pointer-events: none;
+    user-select: none;
+    z-index: -1;
+    animation: chute linear infinite;
+}
+
+@keyframes chute {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flocon {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    nav {
+        padding: 12px;
+    }
+
+    nav ul {
+        gap: 10px;
+    }
+
+    nav a {
+        padding: 4px 10px;
+        font-size: 0.9rem;
+    }
+
+    section {
+        padding: 24px 10px;
+    }
+
+    th, td {
+        padding: 8px;
+        font-size: 0.9rem;
+    }
+}
+
+td[contenteditable]:hover {
+    background: rgb(240, 247, 235);
+    cursor: text;
+}
+
+td[contenteditable]:focus {
+    outline: 2px solid rgb(46, 93, 33);
+    background: rgb(240, 247, 235);
+}
+
+.ajouter {
+    margin-top: 12px;
+    padding: 8px 16px;
+    font-family: inherit;
+    border: 2px solid rgb(46, 93, 33);
+    border-radius: 999px;
+    background: white;
+    cursor: pointer;
+}
+
+.ajouter:hover {
+    background: rgb(46, 93, 33);
+    color: white;
+}
+
+#supprimer {
+    position: fixed;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 2px solid rgb(119, 21, 21);
+    border-radius: 50%;
+    background: white;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+}
+
+#supprimer.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#supprimer:hover {
+    background: rgb(255, 225, 225);
+}
+
+/* zone invisible qui relie la ligne au bouton, pour qu'il ne disparaisse pas en y allant */
+#supprimer::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+}
+
+.ligne-ajout td {
+    background: rgb(255, 255, 255);
+    padding: 6px;
+}
+
+.ligne-ajout .ajouter {
+    margin: 0;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+}
+
