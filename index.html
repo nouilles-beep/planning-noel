@@ -147,6 +147,12 @@
         const etat = document.getElementById("etat");
         let fb = null;   // sera rempli quand Firebase est prêt
 
+        // titres de catégorie d'origine (lus dans le HTML) : sert à les remettre s'ils disparaissent
+        const TITRES = [...tbodies].map(tb => {
+            const h = tb.querySelector("tr:not(.ligne-ajout) td[colspan] h5");
+            return h ? h.textContent : null;
+        });
+
         // ---------- cellules modifiables ----------
         function rendreEditable() {
             document.querySelectorAll("tbody tr:not(.ligne-ajout) td").forEach(td => {
@@ -268,7 +274,8 @@
 
         document.addEventListener("mouseover", e => {
             const tr = e.target.closest("tbody tr:not(.ligne-ajout)");
-            if (tr) {
+            // pas de poubelle sur les titres de catégorie (cuisine, courses...)
+            if (tr && !tr.firstElementChild.hasAttribute("colspan")) {
                 afficherBouton(tr);
             } else if (!e.target.closest("#supprimer")) {
                 cacherBouton();
@@ -309,16 +316,25 @@
                         const d = data[i];
                         if (!d) return;
 
-                        const rows = Array.isArray(d.rows) ? d.rows : Object.values(d.rows || {});
+                        let rows = Array.isArray(d.rows) ? d.rows : Object.values(d.rows || {});
 
                         // on ne touche pas à la cellule que vous êtes en train de taper
                         const actif = document.activeElement;
                         if (tb.contains(actif) && actif.isContentEditable) return;
 
-                        if (memeContenu(rows, lire(tb))) return;
+                        // si le titre de la catégorie a été supprimé, on le remet
+                        let repare = false;
+                        if (TITRES[i] && !(rows[0] && rows[0].t === "cat")) {
+                            rows = [{ t: "cat", a: TITRES[i] }, ...rows];
+                            repare = true;
+                        }
 
-                        afficher(tb, rows);
-                        cacherBouton();
+                        if (!memeContenu(rows, lire(tb))) {
+                            afficher(tb, rows);
+                            cacherBouton();
+                        }
+
+                        if (repare) sauvegarder(tb);
                     });
 
                     etat.textContent = "🟢 synchronisé";
